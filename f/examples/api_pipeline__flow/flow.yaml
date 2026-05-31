@@ -1,0 +1,83 @@
+summary: Fetch, transform and store data with TypeScript
+description: Fetches JSON data from an HTTP API, transforms fields, inserts
+  records into PostgreSQL.
+value:
+  modules:
+    - id: fetch_data
+      summary: Fetch from API (TypeScript)
+      value:
+        type: rawscript
+        content: '!inline fetch_data.ts'
+        input_transforms:
+          headers:
+            type: javascript
+            expr: flow_input.headers
+          url:
+            type: javascript
+            expr: flow_input.api_url
+        lock: '!inline fetch_data.lock'
+        language: bun
+    - id: transform
+      summary: Transform and validate records (TypeScript)
+      value:
+        type: rawscript
+        content: '!inline transform.ts'
+        input_transforms:
+          field_map:
+            type: javascript
+            expr: flow_input.field_map
+          raw_data:
+            type: javascript
+            expr: results.fetch_data
+        lock: '!inline transform.lock'
+        language: bun
+    - id: store
+      summary: Insert into PostgreSQL (Python)
+      value:
+        type: rawscript
+        content: '!inline store.py'
+        input_transforms:
+          db:
+            type: javascript
+            expr: flow_input.database
+          records:
+            type: javascript
+            expr: results.transform
+          table:
+            type: javascript
+            expr: flow_input.target_table
+        lock: '!inline store.lock'
+        language: python3
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order:
+    - api_url
+    - headers
+    - field_map
+    - database
+    - target_table
+  properties:
+    api_url:
+      type: string
+      description: URL to fetch data from
+    database:
+      type: object
+      description: Destination PostgreSQL database
+      format: resource-postgresql
+    field_map:
+      type: object
+      description: Mapping of source field names to target column names
+      default: {}
+    headers:
+      type: object
+      description: HTTP headers (e.g. Authorization)
+      default: {}
+    target_table:
+      type: string
+      description: Table to insert records into
+      default: imported_data
+  required:
+    - api_url
+    - database
+    - target_table

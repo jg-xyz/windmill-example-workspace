@@ -1,0 +1,84 @@
+summary: Provision infrastructure via Terraform bash wrapper
+description: Runs terraform init, plan, and optionally apply. Set dry_run=true
+  to only plan without applying.
+value:
+  modules:
+    - id: tf_init
+      summary: terraform init
+      value:
+        type: rawscript
+        content: '!inline tf_init.sh'
+        input_transforms:
+          working_dir:
+            type: javascript
+            expr: flow_input.working_dir
+        lock: ''
+        language: bash
+    - id: tf_plan
+      summary: terraform plan
+      value:
+        type: rawscript
+        content: '!inline tf_plan.sh'
+        input_transforms:
+          var_file:
+            type: javascript
+            expr: flow_input.var_file
+          working_dir:
+            type: javascript
+            expr: flow_input.working_dir
+        lock: ''
+        language: bash
+    - id: apply_gate
+      summary: Skip apply if dry_run=true
+      value:
+        type: rawscript
+        content: '!inline apply_gate.ts'
+        input_transforms:
+          dry_run:
+            type: javascript
+            expr: flow_input.dry_run
+          plan_output:
+            type: javascript
+            expr: results.tf_plan
+        lock: '!inline apply_gate.lock'
+        language: bun
+      stop_after_if:
+        error_message: null
+        expr: flow_input.dry_run === true
+        skip_if_stopped: true
+    - id: tf_apply
+      summary: terraform apply
+      value:
+        type: rawscript
+        content: '!inline tf_apply.sh'
+        input_transforms:
+          var_file:
+            type: javascript
+            expr: flow_input.var_file
+          working_dir:
+            type: javascript
+            expr: flow_input.working_dir
+        lock: ''
+        language: bash
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order:
+    - working_dir
+    - var_file
+    - dry_run
+  properties:
+    dry_run:
+      type: boolean
+      description: If true, only run plan — skip apply
+      default: true
+    var_file:
+      type: string
+      description: Path to .tfvars file (leave empty to skip)
+      default: ''
+    working_dir:
+      type: string
+      description: Path to Terraform working directory
+      default: /tmp/terraform
+  required:
+    - working_dir

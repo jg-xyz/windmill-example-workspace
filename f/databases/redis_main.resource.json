@@ -1,0 +1,10 @@
+{
+  "description": "Redis single-node",
+  "resource_type": "redis",
+  "value": {
+    "host": "PLACEHOLDER",
+    "port": 6379,
+    "password": "$var:g/all/redis_main_password",
+    "db": 0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "MySQL database",
+  "resource_type": "mysql",
+  "value": {
+    "host": "PLACEHOLDER",
+    "port": 3306,
+    "user": "PLACEHOLDER",
+    "password": "$var:g/all/mysql_main_password",
+    "database": "PLACEHOLDER"
+  }
+}

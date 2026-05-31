@@ -1,0 +1,12 @@
+{
+  "description": "PostgreSQL database 1",
+  "resource_type": "postgresql",
+  "value": {
+    "host": "PLACEHOLDER",
+    "port": 5432,
+    "user": "PLACEHOLDER",
+    "password": "$var:g/all/postgres_db1_password",
+    "dbname": "PLACEHOLDER",
+    "sslmode": "prefer"
+  }
+}

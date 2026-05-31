@@ -1,0 +1,8 @@
+{
+  "description": "SigNoz observability platform",
+  "resource_type": "signoz",
+  "value": {
+    "baseUrl": "PLACEHOLDER",
+    "apiKey": "$var:g/all/signoz_api_key"
+  }
+}

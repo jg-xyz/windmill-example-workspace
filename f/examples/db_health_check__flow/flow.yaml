@@ -1,0 +1,90 @@
+summary: Check health of all databases
+description: Pings each configured database resource and returns connection
+  status for all of them.
+value:
+  modules:
+    - id: check_postgres
+      summary: Check all PostgreSQL databases
+      value:
+        type: rawscript
+        content: '!inline check_postgres.py'
+        input_transforms:
+          db1:
+            type: static
+            value: $res:f/databases/postgres_db1
+          db2:
+            type: static
+            value: $res:f/databases/postgres_db2
+          db3:
+            type: static
+            value: $res:f/databases/postgres_db3
+          db4:
+            type: static
+            value: $res:f/databases/postgres_db4
+        lock: '!inline check_postgres.lock'
+        language: python3
+    - id: check_mysql
+      summary: Check MySQL database
+      value:
+        type: rawscript
+        content: '!inline check_mysql.py'
+        input_transforms:
+          db:
+            type: static
+            value: $res:f/databases/mysql_main
+        lock: '!inline check_mysql.lock'
+        language: python3
+    - id: check_mssql
+      summary: Check MSSQL database
+      value:
+        type: rawscript
+        content: '!inline check_mssql.ps1'
+        input_transforms:
+          Host:
+            type: static
+            value: PLACEHOLDER
+          Port:
+            type: static
+            value: 1433
+        lock: ''
+        language: powershell
+    - id: check_redis
+      summary: Check Redis
+      value:
+        type: rawscript
+        content: '!inline check_redis.sh'
+        input_transforms:
+          host:
+            type: static
+            value: PLACEHOLDER
+          port:
+            type: static
+            value: '6379'
+        lock: ''
+        language: bash
+    - id: summarize
+      summary: Aggregate results
+      value:
+        type: rawscript
+        content: '!inline summarize.ts'
+        input_transforms:
+          mssql_result:
+            type: javascript
+            expr: results.check_mssql
+          mysql_result:
+            type: javascript
+            expr: results.check_mysql
+          postgres_results:
+            type: javascript
+            expr: results.check_postgres
+          redis_result:
+            type: javascript
+            expr: results.check_redis
+        lock: '!inline summarize.lock'
+        language: bun
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: []
+  properties: {}
+  required: []

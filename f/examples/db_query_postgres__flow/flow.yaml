@@ -1,0 +1,60 @@
+summary: Query a PostgreSQL database with Python
+description: Accepts a SQL query and database resource, runs the query, returns rows.
+value:
+  modules:
+    - id: run_query
+      summary: Execute SQL query
+      value:
+        type: rawscript
+        content: '!inline run_query.py'
+        input_transforms:
+          db:
+            type: javascript
+            expr: flow_input.database
+          params:
+            type: javascript
+            expr: flow_input.params
+          query:
+            type: javascript
+            expr: flow_input.query
+        lock: '!inline run_query.lock'
+        language: python3
+    - id: format_results
+      summary: Format results as JSON
+      value:
+        type: rawscript
+        content: '!inline format_results.ts'
+        input_transforms:
+          query:
+            type: javascript
+            expr: flow_input.query
+          rows:
+            type: javascript
+            expr: results.run_query
+        lock: '!inline format_results.lock'
+        language: bun
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order:
+    - database
+    - query
+    - params
+  properties:
+    database:
+      type: object
+      description: PostgreSQL database to query
+      format: resource-postgresql
+    params:
+      type: array
+      description: Query parameters for parameterized queries
+      default: []
+      items:
+        type: string
+    query:
+      type: string
+      description: SQL query to execute
+      default: SELECT version()
+  required:
+    - database
+    - query

@@ -1,0 +1,44 @@
+summary: Collect system info via Bash and PowerShell
+description: Gathers OS/hardware info with Bash, runs a PowerShell health check,
+  combines into a report.
+value:
+  modules:
+    - id: bash_sysinfo
+      summary: Collect system info (Bash)
+      value:
+        type: rawscript
+        content: '!inline sysinfo.sh'
+        input_transforms: {}
+        lock: ''
+        language: bash
+    - id: ps_health
+      summary: Run health checks (PowerShell)
+      value:
+        type: rawscript
+        content: '!inline health_check.ps1'
+        input_transforms:
+          Hostname:
+            type: javascript
+            expr: results.bash_sysinfo.hostname
+        lock: ''
+        language: powershell
+    - id: combine_report
+      summary: Combine into final report
+      value:
+        type: rawscript
+        content: '!inline combine_report.ts'
+        input_transforms:
+          health:
+            type: javascript
+            expr: results.ps_health
+          sysinfo:
+            type: javascript
+            expr: results.bash_sysinfo
+        lock: '!inline combine_report.lock'
+        language: bun
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: []
+  properties: {}
+  required: []

@@ -1,0 +1,44 @@
+[tasks.pull]
+description = "Pull workspace from Windmill"
+run = "wmill sync pull"
+
+[tasks.push]
+description = "Push workspace to Windmill"
+run = "wmill sync push"
+
+[tasks.push-dry]
+description = "Dry-run push (show diff without applying)"
+run = "wmill sync push --dry-run"
+
+[tasks.pull-dry]
+description = "Dry-run pull (show diff without applying)"
+run = "wmill sync pull --dry-run"
+
+[tasks.resources]
+description = "List all resources in workspace"
+run = "wmill resource list"
+
+[tasks.push-resources]
+description = "Push all resource files to Windmill (bypasses sync cache)"
+run = """
+for f in f/databases/*.resource.json f/monitoring/*.resource.json; do
+  path="${f%.resource.json}"
+  wmill resource push "$f" "$path"
+done
+"""
+
+[tasks.resource-types]
+description = "List all resource types"
+run = "wmill resource-type list"
+
+[tasks.vars]
+description = "List all variables in workspace"
+run = "wmill variable list"
+
+[tasks.status]
+description = "List local workspace profiles"
+run = "wmill workspace list"
+
+[tasks.lint]
+description = "Dry-run push (lint disabled: !inline tag false-positives)"
+run = "wmill sync push --dry-run"
